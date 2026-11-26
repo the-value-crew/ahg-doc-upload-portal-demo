@@ -1,8 +1,6 @@
 import React from 'react'
-import { FiGlobe } from 'react-icons/fi'
 import { BrandingConfig, PortalDefaultsConfig } from '../../../types/appConfig'
-import { SectionHeading, FieldLabel, CurrentPreview } from './common'
-import Navbar from '../../../components/Navbar'
+import { SectionHeading, FieldLabel } from './common'
 
 interface BrandingSectionProps {
   branding: BrandingConfig
@@ -20,15 +18,9 @@ export function BrandingSection({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiGlobe}
         title="Branding & Portal Defaults"
         description="Configure brand name, logos, website links, portal title, and visual theme colors used throughout the merchant portal."
       />
-
-      {/* Live Preview */}
-      <CurrentPreview title="Live Portal Header & Navigation Bar (Preview)">
-        <Navbar branding={branding} />
-      </CurrentPreview>
 
       {/* Grid of Branding fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

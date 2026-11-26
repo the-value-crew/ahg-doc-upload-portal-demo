@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FiFileText, FiPlus, FiTrash2, FiExternalLink, FiChevronDown, FiChevronUp } from 'react-icons/fi'
+import { FiFileText, FiPlus, FiTrash2, FiExternalLink, FiChevronDown, FiChevronUp, FiX } from 'react-icons/fi'
 import { IndustryConfig, SectionConfig, DocumentItemConfig } from '../../../types/appConfig'
 import { SectionHeading, FieldLabel } from './common'
 
@@ -23,6 +23,11 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
     nonprofit_compliance: true,
     signatures: true,
   })
+  const [tagEnabledMap, setTagEnabledMap] = useState<Record<string, boolean>>({})
+  const [newTagInputs, setNewTagInputs] = useState<Record<string, string>>({})
+  const [showAddSection, setShowAddSection] = useState<boolean>(false)
+  const [newSectionTitle, setNewSectionTitle] = useState<string>('')
+  const [newSectionDesc, setNewSectionDesc] = useState<string>('')
 
   const currentIndustry = industries[selectedKey] || {
     label: '',
@@ -103,6 +108,70 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
     })
   }
 
+  const handleAddSection = () => {
+    const title = newSectionTitle.trim()
+    if (!title) return
+    const baseId = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'section'
+    const existingIds = new Set((currentIndustry.sections || []).map((s) => s.id))
+    let id = baseId
+    let counter = 2
+    while (existingIds.has(id)) {
+      id = `${baseId}_${counter}`
+      counter += 1
+    }
+
+    const newSection: SectionConfig = {
+      id,
+      title,
+      description: newSectionDesc.trim() || '',
+      documents: [],
+    }
+    onUpdateIndustry(selectedKey, {
+      ...currentIndustry,
+      sections: [...(currentIndustry.sections || []), newSection],
+    })
+    setExpandedSections((prev) => ({ ...prev, [id]: true }))
+    setNewSectionTitle('')
+    setNewSectionDesc('')
+    setShowAddSection(false)
+  }
+
+  const handleRemoveSection = (sectionIndex: number) => {
+    const updatedSections = (currentIndustry.sections || []).filter((_, i) => i !== sectionIndex)
+    onUpdateIndustry(selectedKey, {
+      ...currentIndustry,
+      sections: updatedSections,
+    })
+  }
+
+  const parseTags = (tagStr?: string | null): string[] => {
+    if (!tagStr) return []
+    return tagStr
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+  }
+
+  const handleAddTag = (sectionIndex: number, docIndex: number, docKey: string, existingTag?: string | null) => {
+    const val = (newTagInputs[docKey] || '').trim()
+    if (!val) return
+    const currentTags = parseTags(existingTag)
+    if (!currentTags.includes(val)) {
+      const updatedTags = [...currentTags, val]
+      handleUpdateDocument(sectionIndex, docIndex, 'tag', updatedTags.join(', '))
+    }
+    setNewTagInputs((prev) => ({ ...prev, [docKey]: '' }))
+  }
+
+  const handleRemoveTag = (sectionIndex: number, docIndex: number, existingTag: string | null | undefined, tagIdx: number) => {
+    const currentTags = parseTags(existingTag)
+    const updatedTags = currentTags.filter((_, idx) => idx !== tagIdx)
+    handleUpdateDocument(sectionIndex, docIndex, 'tag', updatedTags.length > 0 ? updatedTags.join(', ') : null)
+  }
+
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
@@ -121,11 +190,10 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
               key={key}
               type="button"
               onClick={() => setSelectedKey(key)}
-              className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
-                isSelected
-                  ? 'bg-black text-white shadow-2xs'
-                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-              }`}
+              className={`px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${isSelected
+                ? 'bg-black text-white shadow-2xs'
+                : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                }`}
             >
               {ind.label || key}
             </button>
@@ -136,7 +204,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
       {/* Industry General Settings */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50/70 p-4 md:p-5 rounded-xl border border-gray-200">
         <div>
-          <FieldLabel>Industry Display Label</FieldLabel>
+          <FieldLabel>Display Label</FieldLabel>
           <input
             type="text"
             value={currentIndustry.label || ''}
@@ -146,7 +214,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
         </div>
 
         <div>
-          <FieldLabel>Description / Summary</FieldLabel>
+          <FieldLabel>Description</FieldLabel>
           <input
             type="text"
             value={currentIndustry.description || ''}
@@ -166,7 +234,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
         </div>
 
         <div className="md:col-span-2">
-          <FieldLabel>Licensing & Underwriting Note</FieldLabel>
+          <FieldLabel>Specific Licensing Related to the Industry</FieldLabel>
           <textarea
             rows={2}
             value={currentIndustry.licensingNote || ''}
@@ -182,7 +250,77 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
           <h3 className="text-sm font-bold uppercase tracking-wider text-gray-800">
             Document Sections ({currentIndustry.sections?.length || 0})
           </h3>
+          {!showAddSection && (
+            <button
+              type="button"
+              onClick={() => setShowAddSection(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg shadow-2xs transition-colors"
+            >
+              <FiPlus className="w-3.5 h-3.5 text-teal-600" />
+              <span>Add New Section</span>
+            </button>
+          )}
         </div>
+
+        {showAddSection && (
+          <div className="p-4 md:p-5 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 space-y-3">
+            <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+              Add New Section
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-2.5">
+              <input
+                type="text"
+                placeholder="Section title (e.g. Banking & Processing)..."
+                value={newSectionTitle}
+                onChange={(e) => setNewSectionTitle(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleAddSection()
+                  }
+                }}
+                autoFocus
+                className="w-full sm:flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
+              />
+              <input
+                type="text"
+                placeholder="Section description (optional)..."
+                value={newSectionDesc}
+                onChange={(e) => setNewSectionDesc(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    handleAddSection()
+                  }
+                }}
+                className="w-full sm:flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddSection(false)
+                    setNewSectionTitle('')
+                    setNewSectionDesc('')
+                  }}
+                  className="px-3 py-2 text-xs font-semibold text-gray-600 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!newSectionTitle.trim()}
+                  onClick={handleAddSection}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-black hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors shadow-2xs"
+                >
+                  <FiPlus className="w-3.5 h-3.5" />
+                  <span>Add Section</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {(currentIndustry.sections || []).map((section: SectionConfig, sIdx: number) => {
           const isExpanded = expandedSections[section.id] ?? true
@@ -220,6 +358,17 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
                     <FiPlus className="w-3 h-3 text-teal-600" />
                     <span>Add Doc</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleRemoveSection(sIdx)
+                    }}
+                    className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                    title="Delete section"
+                  >
+                    <FiTrash2 className="w-3.5 h-3.5" />
+                  </button>
                   <button type="button" className="p-1 text-gray-400 hover:text-gray-700">
                     {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
                   </button>
@@ -235,7 +384,12 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      {section.documents.map((doc: DocumentItemConfig, dIdx: number) => (
+                      {section.documents.map((doc: DocumentItemConfig, dIdx: number) => {
+                        const docKey = `${selectedKey}_${section.id}_${doc.type}`
+                        const docTags = parseTags(doc.tag)
+                        const isTagEnabled = Boolean(tagEnabledMap[docKey] || docTags.length > 0)
+
+                        return (
                         <div
                           key={doc.type}
                           className="p-3.5 rounded-lg border border-gray-200 bg-gray-50/40 hover:bg-white transition-all space-y-2.5"
@@ -272,26 +426,22 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
                               <span>Required</span>
                             </label>
 
-                            {/* Tag Select */}
-                            <div className="shrink-0">
-                              <select
-                                value={doc.tag || ''}
-                                onChange={(e) =>
-                                  handleUpdateDocument(
-                                    sIdx,
-                                    dIdx,
-                                    'tag',
-                                    e.target.value ? e.target.value : null
-                                  )
-                                }
-                                className="py-1 pl-2.5 pr-7 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-teal-500 text-gray-700 cursor-pointer"
-                              >
-                                <option value="">No Tag</option>
-                                <option value="Signature Doc">Signature Doc</option>
-                                <option value="Google Form">Google Form</option>
-                                <option value="Wait to Request">Wait to Request</option>
-                              </select>
-                            </div>
+                            {/* Tag toggle checkbox */}
+                            <label className="flex items-center gap-1.5 shrink-0 text-xs font-semibold text-gray-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={isTagEnabled}
+                                onChange={(e) => {
+                                  const checked = e.target.checked
+                                  setTagEnabledMap((prev) => ({ ...prev, [docKey]: checked }))
+                                  if (!checked) {
+                                    handleUpdateDocument(sIdx, dIdx, 'tag', null)
+                                  }
+                                }}
+                                className="rounded text-teal-600 focus:ring-teal-500"
+                              />
+                              <span>Tag</span>
+                            </label>
 
                             {/* Delete button */}
                             <button
@@ -317,8 +467,58 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
                             />
                           </div>
 
+                          {/* Tags chips & input (when Tag checkbox is checked) */}
+                          {isTagEnabled && (
+                            <div className="pt-2 border-t border-gray-200/70">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {docTags.map((tag: string, tIdx: number) => (
+                                  <span
+                                    key={tIdx}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono bg-white border border-gray-300 text-gray-800 shadow-2xs"
+                                  >
+                                    <span className="truncate max-w-[200px]">{tag}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleRemoveTag(sIdx, dIdx, doc.tag, tIdx)}
+                                      className="text-gray-400 hover:text-rose-600 transition-colors"
+                                      title="Remove"
+                                    >
+                                      <FiX className="w-3 h-3" />
+                                    </button>
+                                  </span>
+                                ))}
+
+                                <div className="inline-flex items-center gap-1">
+                                  <input
+                                    type="text"
+                                    placeholder="Add tag..."
+                                    value={newTagInputs[docKey] || ''}
+                                    onChange={(e) =>
+                                      setNewTagInputs((prev) => ({ ...prev, [docKey]: e.target.value }))
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault()
+                                        handleAddTag(sIdx, dIdx, docKey, doc.tag)
+                                      }
+                                    }}
+                                    className="px-2.5 py-1 text-xs font-mono bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-teal-500 w-40"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAddTag(sIdx, dIdx, docKey, doc.tag)}
+                                    className="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md border border-gray-200 text-xs transition-colors"
+                                    title="Add"
+                                  >
+                                    <FiPlus className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
                           {/* Form URL if Google Form */}
-                          {doc.tag === 'Google Form' && (
+                          {docTags.includes('Google Form') && (
                             <div className="flex items-center gap-2 bg-teal-50/50 p-2 rounded border border-teal-200/60">
                               <FiExternalLink className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                               <span className="text-[11px] font-bold text-teal-800 shrink-0">
@@ -336,7 +536,8 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
                             </div>
                           )}
                         </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   )}
                 </div>
@@ -344,6 +545,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
             </div>
           )
         })}
+
       </div>
     </div>
   )

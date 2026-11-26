@@ -1,8 +1,6 @@
 import React from 'react'
-import { FiPhone } from 'react-icons/fi'
 import { SupportContactConfig } from '../../../types/appConfig'
-import { SectionHeading, FieldLabel, CurrentPreview } from './common'
-import ContactBanner from '../../../components/ContactBanner'
+import { SectionHeading, FieldLabel } from './common'
 
 interface SupportContactSectionProps {
   contact: SupportContactConfig
@@ -16,15 +14,9 @@ export function SupportContactSection({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiPhone}
         title="Support & Underwriting Contact"
         description="Configure the merchant onboarding specialist contact info displayed in the portal banner and document checklist."
       />
-
-      {/* Live Preview */}
-      <CurrentPreview title="Live Merchant Support Banner (Preview)">
-        <ContactBanner supportContact={contact} />
-      </CurrentPreview>
 
       {/* Inputs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

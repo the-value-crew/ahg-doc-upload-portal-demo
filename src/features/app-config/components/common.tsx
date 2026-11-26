@@ -11,26 +11,20 @@ export function FieldLabel({ children }: { children: ReactNode }) {
 }
 
 export function SectionHeading({
-  icon: Icon,
   title,
   description,
   action,
 }: {
-  icon: IconType
+  icon?: IconType
   title: string
   description: string
   action?: ReactNode
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-gray-200 pb-4">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 rounded-lg bg-[#02F1DE]/15 p-2 text-teal-800 border border-teal-200/50">
-          <Icon className="h-5 w-5" />
-        </div>
-        <div>
-          <h2 className="text-lg font-bold tracking-tight text-gray-900">{title}</h2>
-          <p className="mt-0.5 text-xs text-gray-500 leading-relaxed max-w-3xl">{description}</p>
-        </div>
+      <div>
+        <h2 className="text-lg font-bold tracking-tight text-gray-900">{title}</h2>
+        <p className="mt-0.5 text-xs text-gray-500 leading-relaxed max-w-3xl">{description}</p>
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

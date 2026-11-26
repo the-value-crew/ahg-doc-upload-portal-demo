@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
-import { FiLayers, FiPlus, FiX, FiTrash2 } from 'react-icons/fi'
+import { FiPlus, FiX, FiTrash2 } from 'react-icons/fi'
 import { MerchantStageConfig } from '../../../types/appConfig'
-import { SectionHeading, FieldLabel, CurrentPreview } from './common'
-import UserStatusStepper from '../../../components/UserStatusStepper'
+import { SectionHeading, FieldLabel } from './common'
 
 interface MerchantStagesSectionProps {
   stages: MerchantStageConfig[]
@@ -41,19 +40,9 @@ export function MerchantStagesSection({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiLayers}
         title="Merchant Stages & Pipeline"
-        description="Configure merchant underwriting progression stages, display titles, and GoHighLevel pipeline stage aliases."
+        description="Configure merchant progression stages, titles, and pipeline stages."
       />
-
-      {/* Live Preview */}
-      <CurrentPreview title="Live Pipeline Progression Stepper (Preview at Stage 3)">
-        <div className="w-full overflow-x-auto py-1">
-          <div className="min-w-[480px]">
-            <UserStatusStepper status={3} stages={stages} />
-          </div>
-        </div>
-      </CurrentPreview>
 
       {/* Stages Editor List */}
       <div className="space-y-4">
@@ -64,43 +53,35 @@ export function MerchantStagesSection({
               key={stage.value}
               className="p-4 md:p-5 rounded-xl border border-gray-200 bg-gray-50/50 hover:bg-white hover:border-gray-300 transition-all space-y-3"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="w-7 h-7 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center">
-                    {stage.value}
-                  </span>
-                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Stage {stage.value}
-                  </span>
-                </div>
+              <div className="flex items-center gap-3">
+                <span className="w-7 h-7 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  {stage.value}
+                </span>
 
-                <div className="flex-1">
-                  <FieldLabel>Display Name</FieldLabel>
-                  <input
-                    type="text"
-                    value={stage.name}
-                    onChange={(e) => onUpdateStageName(sIdx, e.target.value)}
-                    placeholder="e.g. Onboarding booked"
-                    className="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
-                  />
-                </div>
+                <input
+                  type="text"
+                  value={stage.name}
+                  onChange={(e) => onUpdateStageName(sIdx, e.target.value)}
+                  placeholder="e.g. Onboarding booked"
+                  className="flex-1 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
+                />
 
                 {onDeleteStage && stages.length > 1 && (
                   <button
                     type="button"
                     onClick={() => onDeleteStage(sIdx)}
-                    className="self-end sm:self-center p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                    title={`Delete Stage ${stage.value}`}
+                    className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors shrink-0 flex items-center justify-center"
+                    title={`Delete ${stage.value}`}
                   >
                     <FiTrash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              {/* Aliases */}
+              {/* Pipeline stages */}
               <div className="pt-2 border-t border-gray-200/70">
                 <div className="mb-2">
-                  <FieldLabel>GoHighLevel Pipeline Aliases & Stage UUIDs</FieldLabel>
+                  <FieldLabel>Pipeline stages</FieldLabel>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -114,18 +95,18 @@ export function MerchantStagesSection({
                         type="button"
                         onClick={() => onRemoveAlias(sIdx, aIdx)}
                         className="text-gray-400 hover:text-rose-600 transition-colors"
-                        title="Remove alias"
+                        title="Remove"
                       >
                         <FiX className="w-3 h-3" />
                       </button>
                     </span>
                   ))}
 
-                  {/* Add Alias Input */}
+                  {/* Add Pipeline stage Input */}
                   <div className="inline-flex items-center gap-1">
                     <input
                       type="text"
-                      placeholder="Add stage UUID / alias..."
+                      placeholder="Add stage ID"
                       value={newAliasInputs[sIdx] || ''}
                       onChange={(e) =>
                         setNewAliasInputs((prev) => ({ ...prev, [sIdx]: e.target.value }))
@@ -142,7 +123,7 @@ export function MerchantStagesSection({
                       type="button"
                       onClick={() => handleAddAlias(sIdx)}
                       className="p-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md border border-gray-200 text-xs transition-colors"
-                      title="Add alias"
+                      title="Add"
                     >
                       <FiPlus className="w-3.5 h-3.5" />
                     </button>
@@ -155,13 +136,8 @@ export function MerchantStagesSection({
 
         {/* Add New Stage Card */}
         <div className="p-4 md:p-5 rounded-xl border border-dashed border-gray-300 bg-gray-50/70 hover:bg-white hover:border-gray-400 transition-all space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">
-              +
-            </span>
-            <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-              Add New Underwriting Stage (Stage {stages.length + 1})
-            </span>
+          <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+            Add New Stage
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-2.5">

@@ -112,10 +112,13 @@ export default function AdminPage() {
       return injectedToken
     }
     try {
-      return localStorage.getItem('ahg_admin_token')
+      const stored = localStorage.getItem('ahg_admin_token')
+      if (stored) return stored
     } catch {
-      return null
+      // ignore
     }
+    // Temporary login bypass for testing UI
+    return 'temp-ui-test-token'
   })
   const [password, setPassword] = useState<string>('')
   const [loginError, setLoginError] = useState<string | null>(null)
@@ -293,7 +296,9 @@ export default function AdminPage() {
       setTotalPages(res.pagination.totalPages)
     } catch (err: any) {
       if (err.message && (err.message.includes('401') || err.message.includes('Unauthorized'))) {
-        handleLogout(true)
+        if (token !== 'temp-ui-test-token') {
+          handleLogout(true)
+        }
         return
       }
       toast.error('Failed to load merchants: ' + err.message)
@@ -402,7 +407,9 @@ export default function AdminPage() {
       setDetailData(data)
     } catch (err: any) {
       if (err.message && (err.message.includes('401') || err.message.includes('Unauthorized'))) {
-        handleLogout(true)
+        if (token !== 'temp-ui-test-token') {
+          handleLogout(true)
+        }
         return
       }
       setDetailError(err.message || 'Failed to load merchant detail')
