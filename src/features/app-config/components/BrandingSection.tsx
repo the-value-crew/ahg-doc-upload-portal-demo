@@ -19,7 +19,6 @@ export function BrandingSection({
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
         title="Branding & Portal Defaults"
-        description="Configure brand name, logos, website links, portal title, and visual theme colors used throughout the merchant portal."
       />
 
       {/* Grid of Branding fields */}
@@ -36,7 +35,7 @@ export function BrandingSection({
         </div>
 
         <div>
-          <FieldLabel>Official Website URL</FieldLabel>
+          <FieldLabel>Website URL</FieldLabel>
           <input
             type="text"
             value={branding.websiteUrl || ''}
@@ -94,11 +93,11 @@ export function BrandingSection({
       {/* Portal Theme & Defaults */}
       <div className="pt-4 border-t border-gray-200">
         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700 mb-3">
-          Portal Visual Theme & SEO Metadata
+          Theme & Metadata
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <FieldLabel>Primary Brand Color (Accent Bar & Highlights)</FieldLabel>
+            <FieldLabel>Primary Color</FieldLabel>
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -117,7 +116,7 @@ export function BrandingSection({
           </div>
 
           <div>
-            <FieldLabel>Dark Accent Color</FieldLabel>
+            <FieldLabel>Accent Color</FieldLabel>
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -136,7 +135,7 @@ export function BrandingSection({
           </div>
 
           <div>
-            <FieldLabel>Browser Document Title</FieldLabel>
+            <FieldLabel>Page Title</FieldLabel>
             <input
               type="text"
               value={portalDefaults.title || ''}
@@ -147,7 +146,7 @@ export function BrandingSection({
           </div>
 
           <div>
-            <FieldLabel>Portal Meta Description</FieldLabel>
+            <FieldLabel>Meta Description</FieldLabel>
             <input
               type="text"
               value={portalDefaults.description || ''}

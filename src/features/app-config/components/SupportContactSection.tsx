@@ -14,14 +14,13 @@ export function SupportContactSection({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        title="Support & Underwriting Contact"
-        description="Configure the merchant onboarding specialist contact info displayed in the portal banner and document checklist."
+        title="Support Contact"
       />
 
       {/* Inputs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <FieldLabel>Specialist Name</FieldLabel>
+          <FieldLabel>Name</FieldLabel>
           <input
             type="text"
             value={contact.name || ''}
@@ -32,7 +31,7 @@ export function SupportContactSection({
         </div>
 
         <div>
-          <FieldLabel>Role Title</FieldLabel>
+          <FieldLabel>Role</FieldLabel>
           <input
             type="text"
             value={contact.role || ''}
@@ -43,7 +42,7 @@ export function SupportContactSection({
         </div>
 
         <div>
-          <FieldLabel>Support Email</FieldLabel>
+          <FieldLabel>Email</FieldLabel>
           <input
             type="email"
             value={contact.email || ''}
@@ -54,7 +53,7 @@ export function SupportContactSection({
         </div>
 
         <div>
-          <FieldLabel>Direct Phone Line</FieldLabel>
+          <FieldLabel>Phone</FieldLabel>
           <input
             type="text"
             value={contact.phone || ''}
@@ -65,7 +64,7 @@ export function SupportContactSection({
         </div>
 
         <div className="md:col-span-2">
-          <FieldLabel>Portal Help & Underwriting Notice</FieldLabel>
+          <FieldLabel>Support Notice</FieldLabel>
           <textarea
             rows={2}
             value={contact.helpText || ''}

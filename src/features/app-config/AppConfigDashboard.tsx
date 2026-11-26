@@ -46,11 +46,11 @@ export function AppConfigDashboard({ onBack, adminToken }: AppConfigDashboardPro
           setInitialSnapshot(JSON.stringify(data))
         }
       })
-      .catch(() => {
+      .catch((err: any) => {
         if (mounted) {
-          // Temporary fallback for UI testing when backend/auth is unavailable
-          setConfig(DEFAULT_APP_CONFIG)
-          setInitialSnapshot(JSON.stringify(DEFAULT_APP_CONFIG))
+          const msg = err?.message || 'Failed to load application configuration from server'
+          setLoadError(msg)
+          toast.error(msg)
         }
       })
       .finally(() => {
@@ -158,8 +158,8 @@ export function AppConfigDashboard({ onBack, adminToken }: AppConfigDashboardPro
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
             App Config
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 max-w-2xl">
-            Manage merchant underwriting stages, document requirements, portal branding, and GoHighLevel CRM mappings.
+          <p className="mt-1 text-xs sm:text-sm text-gray-500">
+            Configure stages, document requirements, branding, and CRM mappings.
           </p>
         </div>
 
@@ -232,25 +232,6 @@ export function AppConfigDashboard({ onBack, adminToken }: AppConfigDashboardPro
             </button>
           )
         })}
-      </div>
-
-      {/* Status Bar */}
-      <div className="flex items-center justify-end text-xs text-gray-500 px-1">
-        <div>
-          {hasChanges ? (
-            <span className="inline-flex items-center gap-1.5 text-amber-600 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-              Unsaved changes pending
-            </span>
-          ) : isSaved ? (
-            <span className="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
-              <FiCheck className="h-3.5 w-3.5 text-emerald-600" />
-              All changes saved and active
-            </span>
-          ) : (
-            <span className="text-gray-400">Up to date</span>
-          )}
-        </div>
       </div>
 
       {/* Section Content */}
@@ -408,37 +389,35 @@ export function AppConfigDashboard({ onBack, adminToken }: AppConfigDashboardPro
         )}
       </div>
 
-      {/* Footer Save & Changes summary */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200">
-        <div className="text-xs text-gray-500">
-          {hasChanges && (
-            <span className="text-amber-600 font-semibold">
-              You have unsaved changes in this session. Don't forget to save.
-            </span>
+      {/* Bottom Save Button */}
+      <div className="flex justify-end pt-2">
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving || !hasChanges}
+          className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all shadow-sm ${
+            hasChanges
+              ? 'bg-[#02F1DE] hover:bg-[#00dbc9] text-black shadow-md cursor-pointer'
+              : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-70'
+          }`}
+        >
+          {saving ? (
+            <>
+              <FiRefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : isSaved && !hasChanges ? (
+            <>
+              <FiCheck className="w-3.5 h-3.5 text-green-700 font-extrabold" />
+              <span className="text-green-800">Saved</span>
+            </>
+          ) : (
+            <>
+              <FiSave className="w-3.5 h-3.5" />
+              <span>Save Changes</span>
+            </>
           )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onBack}
-            className="px-4 py-2 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors"
-          >
-            Back to Merchants
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || !hasChanges}
-            className={`px-4 py-2 text-xs font-bold rounded-lg transition-all shadow-sm ${
-              hasChanges
-                ? 'bg-[#02F1DE] hover:bg-[#00dbc9] text-black shadow-md'
-                : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed opacity-70'
-            }`}
-          >
-            {saving ? 'Saving...' : 'Save Changes'}
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   )

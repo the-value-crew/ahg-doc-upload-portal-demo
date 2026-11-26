@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FiUploadCloud, FiPlus, FiX } from 'react-icons/fi'
+import { FiPlus, FiX } from 'react-icons/fi'
 import { UploadRulesConfig } from '../../../types/appConfig'
 import { SectionHeading, FieldLabel } from './common'
 
@@ -63,15 +63,13 @@ export function UploadRulesSection({ uploadRules, onUpdateRules }: UploadRulesSe
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiUploadCloud}
-        title="File Upload Rules & Restrictions"
-        description="Configure client-side file upload limits, supported file extensions, and security MIME type validations."
+        title="Upload Rules"
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Max File Size */}
         <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/60 space-y-2">
-          <FieldLabel>Max File Size Limit (MB)</FieldLabel>
+          <FieldLabel>Max File Size (MB)</FieldLabel>
           <div className="flex items-center gap-2">
             <input
               type="number"
@@ -81,16 +79,13 @@ export function UploadRulesSection({ uploadRules, onUpdateRules }: UploadRulesSe
               onChange={(e) => handleMaxMbChange(parseInt(e.target.value, 10) || 1)}
               className="w-24 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
-            <span className="text-sm font-semibold text-gray-700">MB per file</span>
+            <span className="text-sm font-semibold text-gray-700">MB</span>
           </div>
-          <p className="text-[11px] text-gray-500">
-            Equivalent to {uploadRules.maxBytes.toLocaleString()} bytes.
-          </p>
         </div>
 
         {/* Accepted File Extensions */}
         <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/60 md:col-span-2 space-y-3">
-          <FieldLabel>Accepted File Extensions</FieldLabel>
+          <FieldLabel>File Extensions</FieldLabel>
           <div className="flex flex-wrap gap-2">
             {uploadRules.acceptedExtensions.map((ext: string) => (
               <span
@@ -135,7 +130,7 @@ export function UploadRulesSection({ uploadRules, onUpdateRules }: UploadRulesSe
 
         {/* Accepted MIME Types */}
         <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/60 md:col-span-3 space-y-3">
-          <FieldLabel>Validated MIME Types</FieldLabel>
+          <FieldLabel>Allowed MIME Types</FieldLabel>
           <div className="flex flex-wrap gap-2">
             {uploadRules.acceptedMimeTypes.map((mime: string) => (
               <span

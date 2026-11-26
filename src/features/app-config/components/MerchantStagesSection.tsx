@@ -41,7 +41,6 @@ export function MerchantStagesSection({
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
         title="Merchant Stages & Pipeline"
-        description="Configure merchant progression stages, titles, and pipeline stages."
       />
 
       {/* Stages Editor List */}

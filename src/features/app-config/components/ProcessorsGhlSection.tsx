@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FiSliders, FiPlus, FiX, FiTrash2 } from 'react-icons/fi'
+import { FiPlus, FiX, FiTrash2 } from 'react-icons/fi'
 import { GhlFieldMapConfig, GhlIndustryMapConfig } from '../../../types/appConfig'
 import { SectionHeading, FieldLabel } from './common'
 
@@ -68,14 +68,12 @@ export function ProcessorsGhlSection({
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiSliders}
-        title="Payment Processors & CRM Mappings"
-        description="Manage the selectable underwriting payment processors and GoHighLevel custom field identifiers and industry tags."
+        title="Processors & GoHighLevel"
       />
 
       {/* Processors List */}
       <div className="space-y-3">
-        <FieldLabel>Active Payment Processors</FieldLabel>
+        <FieldLabel>Payment Processors</FieldLabel>
         <div className="flex flex-wrap gap-2">
           {processors.map((proc) => (
             <span
@@ -123,7 +121,7 @@ export function ProcessorsGhlSection({
       {/* GHL Field Map */}
       <div className="pt-4 border-t border-gray-200 space-y-4">
         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
-          GoHighLevel Custom Field Keys
+          GoHighLevel Custom Fields
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
@@ -175,11 +173,8 @@ export function ProcessorsGhlSection({
       {/* GHL Industry Value Map */}
       <div className="pt-4 border-t border-gray-200 space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
-          GoHighLevel Opportunity Industry Text Mappings
+          Industry Mappings
         </h3>
-        <p className="text-xs text-gray-500">
-          Maps CRM opportunity industry text or dropdown values to portal internal industry keys.
-        </p>
 
         <div className="overflow-x-auto rounded-xl border border-gray-200">
           <table className="w-full text-left text-xs">

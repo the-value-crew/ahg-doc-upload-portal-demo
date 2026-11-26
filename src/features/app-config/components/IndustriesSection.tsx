@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { FiFileText, FiPlus, FiTrash2, FiExternalLink, FiChevronDown, FiChevronUp, FiX } from 'react-icons/fi'
+import { FiPlus, FiTrash2, FiExternalLink, FiChevronDown, FiChevronUp, FiX } from 'react-icons/fi'
 import { IndustryConfig, SectionConfig, DocumentItemConfig } from '../../../types/appConfig'
 import { SectionHeading, FieldLabel } from './common'
 
@@ -175,9 +175,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 space-y-6 shadow-2xs">
       <SectionHeading
-        icon={FiFileText}
         title="Industries & Document Requirements"
-        description="Configure checklist documents, legal guidelines, and compliance requirements for each merchant industry sector."
       />
 
       {/* Industry Tabs */}
@@ -224,7 +222,7 @@ export function IndustriesSection({ industries, onUpdateIndustry }: IndustriesSe
         </div>
 
         <div className="md:col-span-2">
-          <FieldLabel>Welcome Portal Intro Text</FieldLabel>
+          <FieldLabel>Portal Intro</FieldLabel>
           <textarea
             rows={2}
             value={currentIndustry.intro || ''}
